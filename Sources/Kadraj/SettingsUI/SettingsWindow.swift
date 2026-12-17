@@ -75,6 +75,7 @@ private struct GeneralSettings: View {
 
     @AppStorage(SettingsKey.language) private var language = AppLanguage.system.rawValue
     @AppStorage(SettingsKey.menuBarIcon) private var menuBarIcon = MenuBarIcon.all[0]
+    @AppStorage(SettingsKey.showMenuBarIcon) private var showMenuBarIcon = true
     @AppStorage(SettingsKey.showQuickAccess) private var showQuickAccess = true
     @AppStorage(SettingsKey.openEditorAfterCapture) private var openEditor = false
     @AppStorage(SettingsKey.autoCopy) private var autoCopy = true
@@ -94,6 +95,13 @@ private struct GeneralSettings: View {
             Section(L("Language & appearance")) {
                 Picker(L("Language"), selection: $language) {
                     ForEach(AppLanguage.allCases) { Text($0.title).tag($0.rawValue) }
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    Toggle(L("Show icon in menu bar"), isOn: $showMenuBarIcon)
+                    Text(L("When hidden, shortcuts keep working. Open Kadraj again from Applications to reach settings. You can also hold ⌘ and drag the icon out of the menu bar."))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 LabeledContent(L("Menu bar icon")) {
                     HStack(spacing: 4) {

@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var observations: [NSKeyValueObservation] = []
     private var appliedLanguage = L10n.language
     private var appliedIcon = ""
+    private var visibilityObservation: NSKeyValueObservation?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         Settings.registerDefaults()
@@ -21,13 +22,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         HotKeyManager.shared.onAction = { [weak self] action in self?.run(action) }
         HotKeyManager.shared.reload()
 
-        RecordingController.shared.onStateChange = { [weak self] in self?.updateStatusItem() }
+        RecordingController.shared.onStateChange = { [weak self] in
+            self?.updateStatusItem()
+            self?.applyStatusItemVisibility()
+        }
         let onChange: () -> Void = { [weak self] in
             DispatchQueue.main.async { MainActor.assumeIsolated { self?.settingsChanged() } }
         }
         observations = [
             UserDefaults.standard.observe(\.language) { _, _ in onChange() },
             UserDefaults.standard.observe(\.menuBarIcon) { _, _ in onChange() },
+            UserDefaults.standard.observe(\.showMenuBarIcon) { _, _ in onChange() },
         ]
         Permissions.requestOnLaunchIfNeeded()
     }
@@ -56,6 +61,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if Settings.menuBarIcon != appliedIcon, !RecordingController.shared.isRecording {
             updateStatusItem()
         }
+        applyStatusItemVisibility()
     }
 
     // MARK: Actions
@@ -88,8 +94,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func setupStatusItem() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        statusItem.autosaveName = "KadrajStatusItem"
+        // Lets the user Command-drag the icon out of the menu bar.
+        statusItem.behavior = .removalAllowed
         menu.delegate = self
         updateStatusItem()
+        applyStatusItemVisibility()
+        visibilityObservation = statusItem.observe(\.isVisible) { item, _ in
+            let visible = item.isVisible
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    // Removed by Command-dragging: remember it, so it stays hidden.
+                    if !visible, Settings.showMenuBarIcon, !RecordingController.shared.isRecording {
+                        Settings.showMenuBarIcon = false
+                        Toast.show(L("Menu bar icon hidden. Open Kadraj again to show settings."), symbol: "menubar.rectangle", duration: 3)
+                    }
+                }
+            }
+        }
+    }
+
+    /// The icon is always shown while recording, so the recording can be stopped.
+    private func applyStatusItemVisibility() {
+        guard let statusItem else { return }
+        let visible = Settings.showMenuBarIcon || RecordingController.shared.isRecording
+        if statusItem.isVisible != visible { statusItem.isVisible = visible }
     }
 
     private func updateStatusItem() {

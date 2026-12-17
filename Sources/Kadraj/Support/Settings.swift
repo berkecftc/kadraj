@@ -71,6 +71,7 @@ enum MenuBarIcon {
 enum SettingsKey {
     static let language = "language"
     static let menuBarIcon = "menuBarIcon"
+    static let showMenuBarIcon = "showMenuBarIcon"
     static let saveDirectory = "saveDirectory"
     static let imageFormat = "imageFormat"
     static let jpegQuality = "jpegQuality"
@@ -120,6 +121,7 @@ enum Settings {
         d.register(defaults: [
             SettingsKey.language: AppLanguage.system.rawValue,
             SettingsKey.menuBarIcon: MenuBarIcon.all[0],
+            SettingsKey.showMenuBarIcon: true,
             SettingsKey.saveDirectory: defaultSaveDirectory,
             SettingsKey.imageFormat: ImageFormat.png.rawValue,
             SettingsKey.jpegQuality: 0.9,
@@ -198,6 +200,11 @@ enum Settings {
         QuickAccessSize(rawValue: d.string(forKey: SettingsKey.quickAccessSize) ?? "") ?? .medium
     }
     static var playSound: Bool { d.bool(forKey: SettingsKey.playSound) }
+    static var showMenuBarIcon: Bool {
+        get { d.bool(forKey: SettingsKey.showMenuBarIcon) }
+        set { d.set(newValue, forKey: SettingsKey.showMenuBarIcon) }
+    }
+
     static var menuBarIcon: String {
         let name = d.string(forKey: SettingsKey.menuBarIcon) ?? MenuBarIcon.all[0]
         return MenuBarIcon.all.contains(name) ? name : MenuBarIcon.all[0]
@@ -253,4 +260,5 @@ extension UserDefaults {
     /// Observable (KVO) views of preferences that change always-visible UI.
     @objc dynamic var language: String? { string(forKey: SettingsKey.language) }
     @objc dynamic var menuBarIcon: String? { string(forKey: SettingsKey.menuBarIcon) }
+    @objc dynamic var showMenuBarIcon: Bool { bool(forKey: SettingsKey.showMenuBarIcon) }
 }

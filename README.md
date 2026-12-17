@@ -59,11 +59,13 @@ Ayarlar penceresinde özelleştirebileceğiniz başlıca seçenekler:
 
 | Sekme | Seçenekler |
 |---|---|
-| **Genel** | Dil, menü çubuğu simgesi, yakalamadan sonra ne olacağı (hızlı erişim kartı, editörü hemen aç, panoya kopyala, otomatik kaydet, ses), hızlı erişim kartının konumu (4 köşe), boyutu ve otomatik kapanma süresi, kayıt klasörü, dosya adı öneki, PNG/JPEG ve JPEG kalitesi, oturum açılınca başlatma, tüm ayarları sıfırlama |
+| **Genel** | Dil, menü çubuğu simgesini gösterme/gizleme ve simge seçimi, yakalamadan sonra ne olacağı (hızlı erişim kartı, editörü hemen aç, panoya kopyala, otomatik kaydet, ses), hızlı erişim kartının konumu (4 köşe), boyutu ve otomatik kapanma süresi, kayıt klasörü, dosya adı öneki, PNG/JPEG ve JPEG kalitesi, oturum açılınca başlatma, tüm ayarları sıfırlama |
 | **Yakalama** | Ekranı dondurma, büyüteç, artı çizgileri, klavye ipuçları, arka plan karartma oranı, pencere gölgesi, zamanlayıcı süresi (3/5/10 sn), yakalarken masaüstü simgelerini gizleme |
 | **Editör** | Varsayılan renk, çizgi kalınlığı ve yazı boyutu, varsayılan arka plan ve stili, pencere görünümü (sistem, açık, koyu) |
 | **Kayıt** | Kare hızı, imleç, sistem sesi, kayıt öncesi geri sayım, GIF kare hızı ve genişliği |
 | **Kısayollar** | Bütün genel kısayollar değiştirilebilir veya kapatılabilir |
+
+Menü çubuğu simgesini **Ayarlar → Genel → Menü çubuğunda simgeyi göster** seçeneğiyle gizleyebilir ya da ⌘ tuşuna basılı tutup simgeyi menü çubuğundan dışarı sürükleyebilirsiniz. Simge gizliyken kısayollar çalışmaya devam eder; ayarlara ulaşmak için Kadraj'ı Uygulamalar klasöründen yeniden açın. Kayıt sırasında simge, kaydı durdurabilmeniz için her zaman görünür.
 
 ## Kısayollar
 
