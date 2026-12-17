@@ -27,7 +27,16 @@ cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
 echo "▸ Signing (ad-hoc)"
-codesign --force --deep --sign - "$APP" >/dev/null
+# Sign with a stable local certificate when one exists (see scripts/create-signing-cert.sh),
+# so macOS keeps the Screen Recording permission across rebuilds. Falls back to ad-hoc.
+SIGN_IDENTITY="${SIGN_IDENTITY:-Kadraj Local Signing}"
+if security find-certificate -c "$SIGN_IDENTITY" >/dev/null 2>&1; then
+  codesign --force --deep --sign "$SIGN_IDENTITY" "$APP" >/dev/null
+  echo "✓ Signed with \"$SIGN_IDENTITY\""
+else
+  codesign --force --deep --sign - "$APP" >/dev/null
+  echo "• Ad-hoc signed (run ./scripts/create-signing-cert.sh to keep permissions across builds)"
+fi
 
 echo "✓ Built $APP"
 

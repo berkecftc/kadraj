@@ -100,7 +100,14 @@ Yalnızca derlemek için `./scripts/build.sh` yeterlidir. Hem Apple Silicon hem 
 İlk yakalamada macOS **Ekran ve Sistem Sesi Kaydı** izni ister:
 **Sistem Ayarları → Gizlilik ve Güvenlik → Ekran ve Sistem Sesi Kaydı → Kadraj**'ı açın, ardından uygulamayı kapatıp yeniden başlatın.
 
-> Uygulama ad-hoc imzalandığı için her yeniden derlemeden sonra izni bir kez daha vermeniz gerekebilir.
+### Kalıcı izin için yerel imzalama (önerilir)
+Ad-hoc imzalanan her yeni derleme macOS'a farklı bir uygulama gibi görünür ve izni yeniden ister. Bunu önlemek için kurulumdan önce bir kez çalıştırın:
+
+```bash
+./scripts/create-signing-cert.sh
+```
+
+Bu komut anahtar zincirinize yalnızca bu Mac'te kullanılan **Kadraj Local Signing** adlı bir sertifika ekler. `build.sh` bu sertifikayı bulursa her derlemeyi onunla imzalar, böylece verdiğiniz izin sonraki derlemelerde de geçerli kalır. Sertifikayı istediğiniz zaman Anahtar Zinciri Erişimi'nden silebilirsiniz; silerseniz betik yeniden ad-hoc imzalamaya döner.
 
 ## Geliştirme
 
