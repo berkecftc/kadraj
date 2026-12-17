@@ -1,0 +1,119 @@
+<p align="center">
+  <img src="docs/icon.png" width="128" alt="Kadraj icon">
+</p>
+
+<h1 align="center">Kadraj</h1>
+
+<p align="center">
+  macOS için hızlı, yerel ve açık kaynak ekran görüntüsü, not ekleme ve ekran kaydı aracı.<br>
+  <em>A fast, native, open-source screenshot, annotation and screen recording tool for macOS.</em>
+</p>
+
+<p align="center">
+  <img src="docs/editor.jpg" width="720" alt="Kadraj editor">
+</p>
+
+---
+
+## Özellikler
+
+### Yakalama
+- **Alan yakalama**: Ekran dondurulur. Artı imleci, piksel büyüteci, koordinatlar ve canlı boyut etiketi gösterilir. `Shift` ile kare seçilir.
+- **Pencere yakalama**: Pencerenin üzerine gelip tıklayın. İsterseniz pencere gölgesi de dahil edilir. Alan modunda `Space` tuşu pencere moduna geçirir.
+- **Tam ekran** yakalama (seçim sırasında `Return`).
+- **Önceki alanı tekrar yakala**: Aynı bölgeyi tek kısayolla yeniden yakalar.
+- **Zamanlayıcı**: 5 saniye sonra tam ekran yakalar.
+- **Metin yakalama (OCR)**: Bir alan seçin, içindeki metin panoya kopyalanır. Apple Vision kullanılır ve Türkçe ile İngilizce desteklenir.
+- **Masaüstü simgelerini gizleme**: Simgeler duvar kağıdıyla örtülür, Finder ayarlarına dokunulmaz.
+
+### Hızlı Erişim Kartı
+Her yakalamadan sonra sol altta küçük bir önizleme kartı çıkar:
+- **Kopyala**, **Kaydet**, **Not ekle**, **Ekrana sabitle**, **Finder'da göster**
+- Kartı sürükleyip doğrudan Finder'a, Slack'e, Mail'e veya istediğiniz uygulamaya bırakabilirsiniz.
+- Çift tıklamak editörü açar. Kart otomatik kapanabilir ve kapatılan son kart geri getirilebilir.
+
+### Not Ekleme Editörü
+- **Ok**, **çizgi**, **dikdörtgen**, **elips** (içi dolu ya da boş), **kalem**, **fosforlu kalem**
+- **Metin**, **numaralı adım işaretleri** (1, 2, 3…)
+- **Pikselleştirme** ve **bulanıklaştırma** ile hassas bilgileri gizleme
+- **Kırpma**
+- **Arka plan**: Degrade arka plan, kenar boşluğu, yuvarlak köşe ve gölge eklenerek paylaşıma hazır görseller oluşturulur.
+- Seçme ve taşıma, ok tuşlarıyla kaydırma, renk ve kalınlık değiştirme, sınırsız geri al ve yinele
+- Kopyala, Kaydet, Farklı Kaydet, Paylaş, Sabitle
+- Finder'dan herhangi bir görseli "Birlikte Aç → Kadraj" ile düzenleyebilirsiniz.
+
+### Ekrana Sabitleme
+Görüntü her pencerenin üstünde durur. Kaydırarak boyutu, `⌥` ile kaydırarak opaklığı değiştirebilirsiniz. Çift tıklamak ya da `Esc` kartı kapatır.
+
+### Ekran Kaydı
+- Seçili alanı veya tüm ekranı **MP4** olarak kaydeder (H.264 ya da çok yüksek çözünürlükte HEVC).
+- **GIF kaydı** yapılabilir, kaydedilmiş bir video da sonradan tek tıkla GIF'e çevrilebilir.
+- İsteğe bağlı sistem sesi ve imleç gösterimi vardır, kare hızı 24/30/60 fps seçilebilir.
+- Kayıt sürerken menü çubuğunda süre görünür. Durdurmak için simgeye tıklamanız yeterlidir.
+
+## Kısayollar
+
+| İşlem | Varsayılan |
+|---|---|
+| Metin yakala (OCR) | `⌥⇧2` |
+| Tam ekran | `⌥⇧3` |
+| Alan yakala | `⌥⇧4` |
+| Pencere yakala | `⌥⇧5` |
+| Ekran kaydı (başlat/durdur) | `⌥⇧6` |
+| GIF kaydı (başlat/durdur) | `⌥⇧7` |
+| Önceki alanı yakala | `⌥⇧8` |
+
+Bu kısayollar **Ayarlar → Shortcuts** bölümünden değiştirilebilir.
+
+**Editör kısayolları:** `V` seç · `A` ok · `L` çizgi · `R` dikdörtgen · `O` elips · `P` kalem · `H` fosforlu kalem · `T` metin · `N` numara · `X` pikselleştir · `B` bulanıklaştır · `C` kırp · `⌘Z` / `⇧⌘Z` geri al / yinele · `⌘C` kopyala · `⌘S` kaydet · `⇧⌘S` farklı kaydet · `⇧⌘P` sabitle · `⌫` sil
+
+## Kurulum
+
+Gereksinimler: **macOS 14 Sonoma veya üstü** ve **Xcode 16+** (ya da Swift 5.10+ komut satırı araçları).
+
+```bash
+git clone https://github.com/berkecftc/kadraj.git
+cd kadraj
+./scripts/build.sh --install   # build/Kadraj.app oluşturur ve /Applications'a kopyalar
+open /Applications/Kadraj.app
+```
+
+Yalnızca derlemek için `./scripts/build.sh` yeterlidir. Hem Apple Silicon hem Intel'de çalışan evrensel bir derleme için `UNIVERSAL=1 ./scripts/build.sh` kullanın.
+
+### İzinler
+İlk yakalamada macOS **Ekran ve Sistem Sesi Kaydı** izni ister:
+**Sistem Ayarları → Gizlilik ve Güvenlik → Ekran ve Sistem Sesi Kaydı → Kadraj**'ı açın, ardından uygulamayı kapatıp yeniden başlatın.
+
+> Uygulama ad-hoc imzalandığı için her yeniden derlemeden sonra izni bir kez daha vermeniz gerekebilir.
+
+## Geliştirme
+
+```bash
+swift build        # hata ayıklama derlemesi
+swift test         # birim testleri (çizim, kırpma, geri alma, OCR…)
+./scripts/make_icon.sh   # uygulama simgesini yeniden üretir
+```
+
+### Proje yapısı
+
+```
+Sources/Kadraj/
+├── App/            # Uygulama yaşam döngüsü, menü çubuğu
+├── Capture/        # ScreenCaptureKit, seçim ekranı, OCR, masaüstü gizleme
+├── QuickAccess/    # Yakalama sonrası kartlar, sabitlenen pencereler
+├── Editor/         # Not ekleme modeli, çizim motoru, tuval, editör penceresi
+├── Recording/      # Ekran kaydı (AVAssetWriter) ve GIF dönüştürücü
+├── SettingsUI/     # Ayarlar penceresi ve kısayol kaydedici
+└── Support/        # Ayarlar, kısayollar, dosya ve pano yardımcıları
+```
+
+Kullanılan teknolojiler: Swift, AppKit, SwiftUI, ScreenCaptureKit, Vision, AVFoundation, Core Image ve Carbon global kısayolları. Harici bağımlılık yoktur.
+
+## Yol Haritası
+- [ ] Kaydırmalı (scrolling) yakalama
+- [ ] Yakalama geçmişi
+- [ ] Mikrofon ve kamera ile kayıt
+- [ ] Bulut yükleme ve paylaşım bağlantısı
+
+## Lisans
+[MIT](LICENSE)
