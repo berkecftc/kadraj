@@ -58,23 +58,23 @@ final class PinWindowController: NSObject, NSWindowDelegate {
 
     private func contextMenu() -> NSMenu {
         let menu = NSMenu()
-        menu.addItem(ClosureMenuItem("Copy", symbol: "doc.on.doc", modifiers: []) { [weak self] in
+        menu.addItem(ClosureMenuItem(L("Copy"), symbol: "doc.on.doc", modifiers: []) { [weak self] in
             guard let self else { return }
             Clipboard.copy(self.image, scale: self.scale)
-            Toast.show("Copied to clipboard", symbol: "doc.on.clipboard.fill")
+            Toast.show(L("Copied to clipboard"), symbol: "doc.on.clipboard.fill")
         })
-        menu.addItem(ClosureMenuItem("Save", symbol: "square.and.arrow.down", modifiers: []) { [weak self] in
+        menu.addItem(ClosureMenuItem(L("Save"), symbol: "square.and.arrow.down", modifiers: []) { [weak self] in
             guard let self else { return }
             if (try? FileSaver.save(self.image, scale: self.scale)) != nil {
-                Toast.show("Saved to \(FileSaver.saveDirectoryDisplayName)")
+                Toast.show(L("Saved to %@", FileSaver.saveDirectoryDisplayName))
             }
         })
-        menu.addItem(ClosureMenuItem("Annotate", symbol: "pencil.tip", modifiers: []) { [weak self] in
+        menu.addItem(ClosureMenuItem(L("Annotate"), symbol: "pencil.tip", modifiers: []) { [weak self] in
             guard let self else { return }
             EditorWindowController.open(image: self.image, scale: self.scale)
             self.panel.close()
         })
-        let opacity = NSMenuItem(title: "Opacity", action: nil, keyEquivalent: "")
+        let opacity = NSMenuItem(title: L("Opacity"), action: nil, keyEquivalent: "")
         opacity.image = NSImage(systemSymbolName: "circle.lefthalf.filled", accessibilityDescription: nil)
         let sub = NSMenu()
         for value in [100, 75, 50, 25] {
@@ -87,7 +87,7 @@ final class PinWindowController: NSObject, NSWindowDelegate {
         opacity.submenu = sub
         menu.addItem(opacity)
         menu.addItem(.separator())
-        menu.addItem(ClosureMenuItem("Close", symbol: "xmark", modifiers: []) { [weak self] in
+        menu.addItem(ClosureMenuItem(L("Close"), symbol: "xmark", modifiers: []) { [weak self] in
             self?.panel.close()
         })
         return menu
@@ -109,7 +109,7 @@ final class PinView: NSView {
     init(frame: NSRect, image: CGImage) {
         self.image = image
         super.init(frame: frame)
-        toolTip = "Scroll to resize · ⌥ scroll for opacity · double-click or Esc to close"
+        toolTip = L("Scroll to resize · ⌥ scroll for opacity · double-click or Esc to close")
     }
 
     @available(*, unavailable)

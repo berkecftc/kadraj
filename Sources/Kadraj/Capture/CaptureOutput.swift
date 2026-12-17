@@ -42,7 +42,7 @@ enum CaptureOutput {
         if Settings.autoCopy {
             Clipboard.copy(image, scale: scale)
         }
-        if Settings.autoSave || !Settings.showQuickAccess {
+        if Settings.autoSave || (!Settings.showQuickAccess && !Settings.openEditorAfterCapture) {
             item.savedURL = try? FileSaver.save(image, scale: scale)
         }
         present(item)
@@ -51,7 +51,7 @@ enum CaptureOutput {
     static func handle(media url: URL) async {
         let thumbnail = await MediaInfo.thumbnail(for: url)
         guard let thumbnail else {
-            Toast.show("Recording failed", symbol: "exclamationmark.triangle.fill")
+            Toast.show(L("Recording failed"), symbol: "exclamationmark.triangle.fill")
             return
         }
         let item = CaptureItem(image: thumbnail, scale: NSScreen.withMouse.backingScaleFactor, mediaURL: url)
@@ -66,12 +66,14 @@ enum CaptureOutput {
     }
 
     private static func present(_ item: CaptureItem) {
-        if Settings.showQuickAccess {
+        if Settings.openEditorAfterCapture && !item.isMedia {
+            EditorWindowController.open(image: item.image, scale: item.scale)
+        } else if Settings.showQuickAccess {
             QuickAccessManager.shared.show(item)
         } else if let saved = item.savedURL {
-            Toast.show("Saved to \(saved.deletingLastPathComponent().lastPathComponent)", symbol: "checkmark.circle.fill")
+            Toast.show(L("Saved to %@", saved.deletingLastPathComponent().lastPathComponent), symbol: "checkmark.circle.fill")
         } else if Settings.autoCopy {
-            Toast.show("Copied to clipboard", symbol: "doc.on.clipboard.fill")
+            Toast.show(L("Copied to clipboard"), symbol: "doc.on.clipboard.fill")
         }
     }
 }

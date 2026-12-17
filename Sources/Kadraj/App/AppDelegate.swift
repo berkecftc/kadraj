@@ -5,6 +5,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem!
     private let menu = NSMenu()
     private var recordingTimer: Timer?
+    private var observations: [NSKeyValueObservation] = []
+    private var appliedLanguage = L10n.language
+    private var appliedIcon = ""
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         Settings.registerDefaults()
@@ -19,6 +22,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         HotKeyManager.shared.reload()
 
         RecordingController.shared.onStateChange = { [weak self] in self?.updateStatusItem() }
+        let onChange: () -> Void = { [weak self] in
+            DispatchQueue.main.async { MainActor.assumeIsolated { self?.settingsChanged() } }
+        }
+        observations = [
+            UserDefaults.standard.observe(\.language) { _, _ in onChange() },
+            UserDefaults.standard.observe(\.menuBarIcon) { _, _ in onChange() },
+        ]
         Permissions.requestOnLaunchIfNeeded()
     }
 
@@ -35,6 +45,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         if RecordingController.shared.isRecording { RecordingController.shared.stop() }
         DesktopIconHider.shared.setHidden(false)
+    }
+
+    /// Re-applies preferences that affect always-visible UI (language, menu bar icon).
+    private func settingsChanged() {
+        if L10n.language != appliedLanguage {
+            appliedLanguage = L10n.language
+            installMainMenu()
+        }
+        if Settings.menuBarIcon != appliedIcon, !RecordingController.shared.isRecording {
+            updateStatusItem()
+        }
     }
 
     // MARK: Actions
@@ -78,7 +99,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         if RecordingController.shared.isRecording {
             statusItem.menu = nil
-            let image = NSImage(systemSymbolName: "stop.circle.fill", accessibilityDescription: "Stop recording")
+            let image = NSImage(systemSymbolName: "stop.circle.fill", accessibilityDescription: L("Stop recording"))
             let config = NSImage.SymbolConfiguration(paletteColors: [.white, .systemRed])
             button.image = image?.withSymbolConfiguration(config)
             button.imagePosition = .imageLeading
@@ -89,7 +110,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 MainActor.assumeIsolated { self?.updateRecordingTitle() }
             }
         } else {
-            let image = NSImage(systemSymbolName: "viewfinder", accessibilityDescription: "Kadraj")
+            appliedIcon = Settings.menuBarIcon
+            let image = NSImage(systemSymbolName: appliedIcon, accessibilityDescription: "Kadraj")
             image?.isTemplate = true
             button.image = image
             button.title = ""
@@ -129,8 +151,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(previous)
         menu.addItem(item(.captureWindow, symbol: "macwindow"))
         menu.addItem(item(.captureFullscreen, symbol: "display"))
-        menu.addItem(ClosureMenuItem("Self-Timer (5 s)", symbol: "timer", modifiers: []) {
-            CaptureController.shared.captureFullscreen(delay: 5)
+        menu.addItem(ClosureMenuItem(L("Self-Timer (%d s)", Settings.selfTimerSeconds), symbol: "timer", modifiers: []) {
+            CaptureController.shared.captureFullscreen(delay: Settings.selfTimerSeconds)
         })
         menu.addItem(.separator())
         menu.addItem(item(.recordVideo, symbol: "record.circle"))
@@ -139,31 +161,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(item(.captureText, symbol: "text.viewfinder"))
         menu.addItem(.separator())
 
-        menu.addItem(ClosureMenuItem("Open Image to Annotate…", symbol: "pencil.tip.crop.circle", modifiers: []) {
+        menu.addItem(ClosureMenuItem(L("Open Image to Annotate…"), symbol: "pencil.tip.crop.circle", modifiers: []) {
             EditorWindowController.openFilePanel()
         })
-        let restore = ClosureMenuItem("Restore Last Closed", symbol: "arrow.uturn.backward.circle", modifiers: []) {
+        let restore = ClosureMenuItem(L("Restore Last Closed"), symbol: "arrow.uturn.backward.circle", modifiers: []) {
             QuickAccessManager.shared.restoreLastClosed()
         }
         restore.isEnabled = QuickAccessManager.shared.lastClosed != nil
         menu.addItem(restore)
-        let hide = ClosureMenuItem("Hide Desktop Icons", symbol: "eye.slash", modifiers: []) {
+        let hide = ClosureMenuItem(L("Hide Desktop Icons"), symbol: "eye.slash", modifiers: []) {
             DesktopIconHider.shared.toggle()
         }
         hide.state = DesktopIconHider.shared.isHidden ? .on : .off
         menu.addItem(hide)
-        menu.addItem(ClosureMenuItem("Close All Pinned", symbol: "pin.slash", modifiers: []) {
+        menu.addItem(ClosureMenuItem(L("Close All Pinned"), symbol: "pin.slash", modifiers: []) {
             PinWindowController.closeAll()
         })
         menu.addItem(.separator())
-        menu.addItem(ClosureMenuItem("Settings…", symbol: "gearshape", key: ",") {
+        menu.addItem(ClosureMenuItem(L("Settings…"), symbol: "gearshape", key: ",") {
             SettingsWindowController.show()
         })
-        menu.addItem(ClosureMenuItem("About Kadraj", symbol: "info.circle", modifiers: []) {
+        menu.addItem(ClosureMenuItem(L("About Kadraj"), symbol: "info.circle", modifiers: []) {
             NSApp.activate()
             NSApp.orderFrontStandardAboutPanel(nil)
         })
-        menu.addItem(ClosureMenuItem("Quit Kadraj", symbol: "power", key: "q") {
+        menu.addItem(ClosureMenuItem(L("Quit Kadraj"), symbol: "power", key: "q") {
             NSApp.terminate(nil)
         })
     }
@@ -175,32 +197,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let appItem = NSMenuItem()
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "About Kadraj", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        appMenu.addItem(withTitle: L("About Kadraj"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         appMenu.addItem(.separator())
-        appMenu.addItem(ClosureMenuItem("Settings…", key: ",") { SettingsWindowController.show() })
+        appMenu.addItem(ClosureMenuItem(L("Settings…"), key: ",") { SettingsWindowController.show() })
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Hide Kadraj", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        appMenu.addItem(withTitle: "Quit Kadraj", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: L("Hide Kadraj"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        appMenu.addItem(withTitle: L("Quit Kadraj"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = appMenu
         main.addItem(appItem)
 
         let editItem = NSMenuItem()
-        let editMenu = NSMenu(title: "Edit")
-        editMenu.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
-        let redo = editMenu.addItem(withTitle: "Redo", action: Selector(("redo:")), keyEquivalent: "z")
+        let editMenu = NSMenu(title: L("Edit"))
+        editMenu.addItem(withTitle: L("Undo"), action: Selector(("undo:")), keyEquivalent: "z")
+        let redo = editMenu.addItem(withTitle: L("Redo"), action: Selector(("redo:")), keyEquivalent: "z")
         redo.keyEquivalentModifierMask = [.command, .shift]
         editMenu.addItem(.separator())
-        editMenu.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        editMenu.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        editMenu.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        editMenu.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        editMenu.addItem(withTitle: L("Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        editMenu.addItem(withTitle: L("Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        editMenu.addItem(withTitle: L("Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        editMenu.addItem(withTitle: L("Select All"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         editItem.submenu = editMenu
         main.addItem(editItem)
 
         let windowItem = NSMenuItem()
-        let windowMenu = NSMenu(title: "Window")
-        windowMenu.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
-        windowMenu.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        let windowMenu = NSMenu(title: L("Window"))
+        windowMenu.addItem(withTitle: L("Minimize"), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        windowMenu.addItem(withTitle: L("Close"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         windowItem.submenu = windowMenu
         main.addItem(windowItem)
         NSApp.windowsMenu = windowMenu

@@ -51,21 +51,37 @@ Görüntü her pencerenin üstünde durur. Kaydırarak boyutu, `⌥` ile kaydır
 - İsteğe bağlı sistem sesi ve imleç gösterimi vardır, kare hızı 24/30/60 fps seçilebilir.
 - Kayıt sürerken menü çubuğunda süre görünür. Durdurmak için simgeye tıklamanız yeterlidir.
 
+## Dil ve Özelleştirme
+
+Kadraj **Türkçe** ve **İngilizce** kullanılabilir. **Ayarlar → Genel → Dil** bölümünden *Sistem*, *English* veya *Türkçe* seçin; uygulama yeniden başlatmadan dil değişir.
+
+Ayarlar penceresinde özelleştirebileceğiniz başlıca seçenekler:
+
+| Sekme | Seçenekler |
+|---|---|
+| **Genel** | Dil, menü çubuğu simgesi, yakalamadan sonra ne olacağı (hızlı erişim kartı, editörü hemen aç, panoya kopyala, otomatik kaydet, ses), hızlı erişim kartının konumu (4 köşe), boyutu ve otomatik kapanma süresi, kayıt klasörü, dosya adı öneki, PNG/JPEG ve JPEG kalitesi, oturum açılınca başlatma, tüm ayarları sıfırlama |
+| **Yakalama** | Ekranı dondurma, büyüteç, artı çizgileri, klavye ipuçları, arka plan karartma oranı, pencere gölgesi, zamanlayıcı süresi (3/5/10 sn), yakalarken masaüstü simgelerini gizleme |
+| **Editör** | Varsayılan renk, çizgi kalınlığı ve yazı boyutu, varsayılan arka plan ve stili, pencere görünümü (sistem, açık, koyu) |
+| **Kayıt** | Kare hızı, imleç, sistem sesi, kayıt öncesi geri sayım, GIF kare hızı ve genişliği |
+| **Kısayollar** | Bütün genel kısayollar değiştirilebilir veya kapatılabilir |
+
 ## Kısayollar
 
 | İşlem | Varsayılan |
 |---|---|
 | Metin yakala (OCR) | `⌥⇧2` |
 | Tam ekran | `⌥⇧3` |
-| Alan yakala | `⌥⇧4` |
+| Alan yakala | `⇧⌘S` |
 | Pencere yakala | `⌥⇧5` |
 | Ekran kaydı (başlat/durdur) | `⌥⇧6` |
 | GIF kaydı (başlat/durdur) | `⌥⇧7` |
 | Önceki alanı yakala | `⌥⇧8` |
 
-Bu kısayollar **Ayarlar → Shortcuts** bölümünden değiştirilebilir.
+Bu kısayollar **Ayarlar → Kısayollar** bölümünden değiştirilebilir.
 
-**Editör kısayolları:** `V` seç · `A` ok · `L` çizgi · `R` dikdörtgen · `O` elips · `P` kalem · `H` fosforlu kalem · `T` metin · `N` numara · `X` pikselleştir · `B` bulanıklaştır · `C` kırp · `⌘Z` / `⇧⌘Z` geri al / yinele · `⌘C` kopyala · `⌘S` kaydet · `⇧⌘S` farklı kaydet · `⇧⌘P` sabitle · `⌫` sil
+> `⇧⌘S` sistem genelinde kayıtlı olduğundan diğer uygulamalardaki "Farklı Kaydet" kısayolunun yerine geçer. İstemiyorsanız Kısayollar sekmesinden değiştirebilirsiniz.
+
+**Editör kısayolları:** `V` seç · `A` ok · `L` çizgi · `R` dikdörtgen · `O` elips · `P` kalem · `H` fosforlu kalem · `T` metin · `N` numara · `X` pikselleştir · `B` bulanıklaştır · `C` kırp · `⌘Z` / `⇧⌘Z` geri al / yinele · `⌘C` kopyala · `⌘S` kaydet · `⌥⌘S` farklı kaydet · `⇧⌘P` sabitle · `⌫` sil
 
 ## Kurulum
 

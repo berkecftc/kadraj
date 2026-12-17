@@ -12,7 +12,7 @@ enum ImageEncoding {
             kCGImagePropertyDPIHeight: 72 * scale,
         ]
         if format == .jpg {
-            props[kCGImageDestinationLossyCompressionQuality] = 0.92
+            props[kCGImageDestinationLossyCompressionQuality] = Settings.jpegQuality
         }
         CGImageDestinationAddImage(dest, image, props as CFDictionary)
         guard CGImageDestinationFinalize(dest) else { return nil }
@@ -21,7 +21,7 @@ enum ImageEncoding {
 }
 
 enum FileSaver {
-    static func timestampName(prefix: String = "Kadraj") -> String {
+    static func timestampName(prefix: String = Settings.fileNamePrefix) -> String {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"

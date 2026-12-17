@@ -138,6 +138,12 @@ private func pixel(_ image: CGImage, x: Int, y: Int) -> (r: UInt8, g: UInt8, b: 
         #expect(s.menuKeyEquivalent == "4")
     }
 
+    @Test func captureAreaDefaultsToShiftCommandS() {
+        let s = HotKeyAction.captureArea.defaultShortcut
+        #expect(s?.displayString == "⇧⌘S")
+        #expect(s?.modifierFlags == [.command, .shift])
+    }
+
     @Test func uniqueFileNamesDoNotOverwrite() throws {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -155,5 +161,47 @@ private func pixel(_ image: CGImage, x: Int, y: Int) -> (r: UInt8, g: UInt8, b: 
         let text = try await TextRecognizer.recognize(image)
         #expect(text.contains("Kadraj"))
         #expect(text.contains("2026"))
+    }
+}
+
+@Suite(.serialized) struct LocalizationTests {
+    private func withLanguage(_ lang: AppLanguage, _ body: () -> Void) {
+        let d = UserDefaults.standard
+        let old = d.string(forKey: SettingsKey.language)
+        d.set(lang.rawValue, forKey: SettingsKey.language)
+        body()
+        if let old { d.set(old, forKey: SettingsKey.language) } else { d.removeObject(forKey: SettingsKey.language) }
+    }
+
+    @Test func turkishTableLoadsAndTranslates() {
+        #expect(L10n.turkish.count > 150)
+        withLanguage(.tr) {
+            #expect(L("Capture Area") == "Alan Yakala")
+            #expect(L("Copied %d characters", 12) == "12 karakter kopyalandı")
+            #expect(L("Saved to %@", "Masaüstü") == "Masaüstü klasörüne kaydedildi")
+        }
+        withLanguage(.en) {
+            #expect(L("Capture Area") == "Capture Area")
+            #expect(L("Copied %d characters", 3) == "Copied 3 characters")
+        }
+    }
+
+    @Test func everyVisibleNameHasATurkishTranslation() {
+        var keys = ["Capture Area", "Capture Previous Area", "Capture Window", "Capture Fullscreen",
+                    "Capture Text (OCR)", "Record Screen", "Record GIF"]
+        keys += ["Select", "Arrow", "Line", "Rectangle", "Ellipse", "Pen", "Highlighter", "Text",
+                 "Counter", "Pixelate", "Blur", "Crop"]
+        keys += BackgroundPreset.all.map(\.key)
+        let missing = keys.filter { L10n.turkish[$0] == nil }
+        #expect(missing.isEmpty, "Missing: \(missing)")
+    }
+
+    @Test func formatPlaceholdersMatch() {
+        for (key, value) in L10n.turkish {
+            for token in ["%d", "%@"] {
+                #expect(key.components(separatedBy: token).count == value.components(separatedBy: token).count,
+                        "Placeholder mismatch for \(key)")
+            }
+        }
     }
 }

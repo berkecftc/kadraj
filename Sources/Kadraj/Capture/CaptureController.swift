@@ -27,7 +27,7 @@ final class CaptureController {
             defer { busy = false }
             if delay > 0 {
                 for i in stride(from: delay, to: 0, by: -1) {
-                    Toast.show("Capturing in \(i)…", symbol: "timer", duration: 0.9)
+                    Toast.show(L("Capturing in %d…", i), symbol: "timer", duration: 0.9)
                     try? await Task.sleep(for: .seconds(1))
                 }
                 try? await Task.sleep(for: .milliseconds(250))
@@ -91,9 +91,9 @@ final class CaptureController {
 
             let hint: String
             switch (purpose, mode) {
-            case (.text, _): hint = "Select text to copy  ·  Esc to cancel"
-            case (_, .window): hint = "Click a window  ·  Space: area mode  ·  Esc to cancel"
-            case (_, .area): hint = "Drag to select  ·  Space: window  ·  Return: full screen  ·  Esc to cancel"
+            case (.text, _): hint = [L("Select text to copy"), L("Esc to cancel")].joined(separator: "  ·  ")
+            case (_, .window): hint = [L("Click a window"), L("Space: area mode"), L("Esc to cancel")].joined(separator: "  ·  ")
+            case (_, .area): hint = [L("Drag to select"), L("Space: window"), L("Return: full screen"), L("Esc to cancel")].joined(separator: "  ·  ")
             }
 
             let overlay = SelectionOverlay(
@@ -148,7 +148,7 @@ final class CaptureController {
 
     private func deliver(_ image: CGImage?, scale: CGFloat, purpose: Purpose) {
         guard let image else {
-            Toast.show("Capture failed", symbol: "exclamationmark.triangle.fill")
+            Toast.show(L("Capture failed"), symbol: "exclamationmark.triangle.fill")
             return
         }
         switch purpose {
@@ -159,10 +159,10 @@ final class CaptureController {
                 do {
                     let text = try await TextRecognizer.recognize(image)
                     if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                        Toast.show("No text found", symbol: "text.magnifyingglass")
+                        Toast.show(L("No text found"), symbol: "text.magnifyingglass")
                     } else {
                         Clipboard.copy(text: text)
-                        Toast.show("Copied \(text.count) characters", symbol: "doc.on.clipboard.fill")
+                        Toast.show(L("Copied %d characters", text.count), symbol: "doc.on.clipboard.fill")
                     }
                 } catch {
                     failed(error)
@@ -173,7 +173,7 @@ final class CaptureController {
 
     private func failed(_ error: Error) {
         NSLog("Kadraj capture failed: \(error)")
-        Toast.show("Capture failed", symbol: "exclamationmark.triangle.fill")
+        Toast.show(L("Capture failed"), symbol: "exclamationmark.triangle.fill")
     }
 
     // MARK: Desktop icons

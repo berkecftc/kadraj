@@ -87,13 +87,13 @@ enum HotKeyAction: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .captureArea: return "Capture Area"
-        case .capturePreviousArea: return "Capture Previous Area"
-        case .captureWindow: return "Capture Window"
-        case .captureFullscreen: return "Capture Fullscreen"
-        case .captureText: return "Capture Text (OCR)"
-        case .recordVideo: return "Record Screen"
-        case .recordGIF: return "Record GIF"
+        case .captureArea: return L("Capture Area")
+        case .capturePreviousArea: return L("Capture Previous Area")
+        case .captureWindow: return L("Capture Window")
+        case .captureFullscreen: return L("Capture Fullscreen")
+        case .captureText: return L("Capture Text (OCR)")
+        case .recordVideo: return L("Record Screen")
+        case .recordGIF: return L("Record GIF")
         }
     }
 
@@ -102,7 +102,7 @@ enum HotKeyAction: String, CaseIterable, Identifiable {
         switch self {
         case .captureText: return Shortcut(keyCode: kVK_ANSI_2, carbonModifiers: m)
         case .captureFullscreen: return Shortcut(keyCode: kVK_ANSI_3, carbonModifiers: m)
-        case .captureArea: return Shortcut(keyCode: kVK_ANSI_4, carbonModifiers: m)
+        case .captureArea: return Shortcut(keyCode: kVK_ANSI_S, carbonModifiers: cmdKey | shiftKey)
         case .captureWindow: return Shortcut(keyCode: kVK_ANSI_5, carbonModifiers: m)
         case .recordVideo: return Shortcut(keyCode: kVK_ANSI_6, carbonModifiers: m)
         case .recordGIF: return Shortcut(keyCode: kVK_ANSI_7, carbonModifiers: m)

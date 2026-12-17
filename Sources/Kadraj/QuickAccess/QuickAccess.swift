@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Floating thumbnails shown in the bottom-left corner after each capture.
+/// Floating thumbnails shown in a screen corner after each capture.
 @MainActor
 final class QuickAccessManager {
     static let shared = QuickAccessManager()
@@ -10,7 +10,7 @@ final class QuickAccessManager {
     private(set) var lastClosed: CaptureItem?
     private var screen: NSScreen?
 
-    let cardWidth: CGFloat = 232
+    var cardWidth: CGFloat { Settings.quickAccessSize.width }
     private let spacing: CGFloat = 12
     private let margin: CGFloat = 20
     private let maxCards = 6
@@ -28,17 +28,21 @@ final class QuickAccessManager {
 
     func size(for item: CaptureItem) -> NSSize {
         let aspect = CGFloat(item.image.height) / max(1, CGFloat(item.image.width))
-        return NSSize(width: cardWidth, height: min(max(cardWidth * aspect, 110), 240))
+        let w = cardWidth
+        return NSSize(width: w, height: min(max(w * aspect, w * 0.47), w * 1.05))
     }
 
     private func layout(newCard: QuickAccessCard? = nil) {
         guard let screen = screen ?? NSScreen.main else { return }
         let vf = screen.visibleFrame
-        var y = vf.minY + margin
+        let position = Settings.quickAccessPosition
+        var offset = margin
         for card in cards {
-            let target = NSRect(x: vf.minX + margin, y: y, width: card.size.width, height: card.size.height)
+            let x = position.isLeft ? vf.minX + margin : vf.maxX - margin - card.size.width
+            let y = position.isBottom ? vf.minY + offset : vf.maxY - offset - card.size.height
+            let target = NSRect(x: x, y: y, width: card.size.width, height: card.size.height)
             if card === newCard {
-                card.panel.setFrame(target.offsetBy(dx: -(card.size.width + margin + 30), dy: 0), display: false)
+                card.panel.setFrame(target.offsetBy(dx: slideDistance(for: card.size.width), dy: 0), display: false)
                 card.panel.alphaValue = 1
                 card.panel.orderFrontRegardless()
             }
@@ -47,8 +51,14 @@ final class QuickAccessManager {
                 ctx.timingFunction = CAMediaTimingFunction(name: .easeOut)
                 card.panel.animator().setFrame(target, display: true)
             }
-            y += card.size.height + spacing
+            offset += card.size.height + spacing
         }
+    }
+
+    /// Horizontal distance that moves a card off the screen edge it is docked to.
+    private func slideDistance(for width: CGFloat) -> CGFloat {
+        let d = width + margin + 30
+        return Settings.quickAccessPosition.isLeft ? -d : d
     }
 
     func close(_ card: QuickAccessCard, remember: Bool = true) {
@@ -57,7 +67,7 @@ final class QuickAccessManager {
         cards.remove(at: index)
         if remember { lastClosed = card.item }
         let panel = card.panel
-        let frame = panel.frame.offsetBy(dx: -(panel.frame.width + margin + 30), dy: 0)
+        let frame = panel.frame.offsetBy(dx: slideDistance(for: panel.frame.width), dy: 0)
         NSAnimationContext.runAnimationGroup({ ctx in
             ctx.duration = 0.2
             ctx.timingFunction = CAMediaTimingFunction(name: .easeIn)
@@ -169,7 +179,7 @@ final class QuickAccessCard {
         } else {
             Clipboard.copy(item.image, scale: item.scale)
         }
-        Toast.show("Copied to clipboard", symbol: "doc.on.clipboard.fill")
+        Toast.show(L("Copied to clipboard"), symbol: "doc.on.clipboard.fill")
         dismiss()
     }
 
@@ -184,14 +194,14 @@ final class QuickAccessCard {
             }
             return item.savedURL
         } catch {
-            Toast.show("Could not save: \(error.localizedDescription)", symbol: "exclamationmark.triangle.fill", duration: 2.5)
+            Toast.show(L("Could not save: %@", error.localizedDescription), symbol: "exclamationmark.triangle.fill", duration: 2.5)
             return nil
         }
     }
 
     private func save() {
         guard ensureSaved() != nil else { return }
-        Toast.show("Saved to \(FileSaver.saveDirectoryDisplayName)", symbol: "checkmark.circle.fill")
+        Toast.show(L("Saved to %@", FileSaver.saveDirectoryDisplayName), symbol: "checkmark.circle.fill")
         dismiss()
     }
 
@@ -226,7 +236,7 @@ final class QuickAccessCard {
                 await CaptureOutput.handle(media: gif)
             } catch {
                 model.busy = false
-                Toast.show("GIF export failed", symbol: "exclamationmark.triangle.fill")
+                Toast.show(L("GIF export failed"), symbol: "exclamationmark.triangle.fill")
             }
         }
     }
@@ -293,30 +303,30 @@ private struct QuickAccessView: View {
             if model.hovering {
                 Color.black.opacity(0.45)
                 VStack(spacing: 8) {
-                    PillButton(title: "Copy", action: actions.copy)
-                    PillButton(title: "Save", action: actions.save)
+                    PillButton(title: L("Copy"), action: actions.copy)
+                    PillButton(title: L("Save"), action: actions.save)
                 }
                 VStack {
                     HStack {
-                        CornerButton(symbol: "xmark", help: "Close", action: actions.close)
+                        CornerButton(symbol: "xmark", help: L("Close"), action: actions.close)
                         Spacer()
                         if item.isMedia {
                             if !item.isGIF {
-                                CornerButton(symbol: "photo.stack", help: "Convert to GIF", action: actions.makeGIF)
+                                CornerButton(symbol: "photo.stack", help: L("Convert to GIF"), action: actions.makeGIF)
                             }
                         } else {
-                            CornerButton(symbol: "pin.fill", help: "Pin to screen", action: actions.pin)
+                            CornerButton(symbol: "pin.fill", help: L("Pin to screen"), action: actions.pin)
                         }
                     }
                     Spacer()
                     HStack {
                         if item.isMedia {
-                            CornerButton(symbol: "play.fill", help: "Open", action: actions.open)
+                            CornerButton(symbol: "play.fill", help: L("Open"), action: actions.open)
                         } else {
-                            CornerButton(symbol: "pencil.tip", help: "Annotate", action: actions.annotate)
+                            CornerButton(symbol: "pencil.tip", help: L("Annotate"), action: actions.annotate)
                         }
                         Spacer()
-                        CornerButton(symbol: "folder", help: "Show in Finder", action: actions.reveal)
+                        CornerButton(symbol: "folder", help: L("Show in Finder"), action: actions.reveal)
                     }
                 }
                 .padding(8)
@@ -336,7 +346,7 @@ private struct QuickAccessView: View {
     }
 
     private var badgeText: String {
-        let kind = item.isGIF ? "GIF" : "Video"
+        let kind = item.isGIF ? L("GIF") : L("Video")
         guard let d = item.duration, d > 0 else { return kind }
         let s = Int(d.rounded())
         return "\(kind) · \(s / 60):\(String(format: "%02d", s % 60))"

@@ -21,9 +21,8 @@ final class RecordingController {
 
     func start(gif: Bool) {
         guard !isRecording, !starting, overlay == nil, Permissions.ensureScreenCapture() else { return }
-        let hint = gif
-            ? "Drag to select GIF area  ·  Return: full screen  ·  Esc to cancel"
-            : "Drag to select recording area  ·  Return: full screen  ·  Esc to cancel"
+        let hint = [gif ? L("Drag to select GIF area") : L("Drag to select recording area"), L("Return: full screen"), L("Esc to cancel")]
+            .joined(separator: "  ·  ")
         let overlay = SelectionOverlay(mode: .area, frozen: [:], allowsWindowMode: false, showsMagnifier: false, hint: hint) { [weak self] result in
             guard let self else { return }
             self.overlay = nil
@@ -42,13 +41,21 @@ final class RecordingController {
             showBorder(around: rect.offsetBy(dx: screen.frame.minX, dy: screen.frame.minY))
         }
         try? await Task.sleep(for: .milliseconds(200))
+        let countdown = Settings.recordCountdown
+        if countdown > 0 {
+            for i in stride(from: countdown, to: 0, by: -1) {
+                Toast.show(L("Recording starts in %d…", i), symbol: "record.circle", duration: 0.9)
+                try? await Task.sleep(for: .seconds(1))
+            }
+            try? await Task.sleep(for: .milliseconds(250))
+        }
 
         do {
             let content = try await ScreenCapture.shareableContent()
             let display = try ScreenCapture.display(for: screen, in: content)
             let filter = ScreenCapture.filter(display: display, content: content)
             let source = isFullScreen ? nil : CGRect(x: rect.minX, y: screen.frame.height - rect.maxY, width: rect.width, height: rect.height)
-            let name = FileSaver.timestampName(prefix: gif ? "Kadraj GIF" : "Kadraj Recording")
+            let name = FileSaver.timestampName(prefix: "\(Settings.fileNamePrefix) \(gif ? "GIF" : L("Recording"))")
             let recorder = ScreenRecorder(outputURL: FileSaver.tempURL(name: name, ext: "mp4"))
             try await recorder.start(
                 filter: filter,
@@ -67,7 +74,7 @@ final class RecordingController {
         } catch {
             NSLog("Kadraj could not start recording: \(error)")
             hideBorder()
-            Toast.show("Could not start recording", symbol: "exclamationmark.triangle.fill")
+            Toast.show(L("Could not start recording"), symbol: "exclamationmark.triangle.fill")
         }
     }
 
@@ -84,7 +91,7 @@ final class RecordingController {
             do {
                 let url = try await recorder.stop()
                 if gif {
-                    Toast.show("Creating GIF…", symbol: "hourglass", duration: 3)
+                    Toast.show(L("Creating GIF…"), symbol: "hourglass", duration: 3)
                     let gifURL = try await GIFExporter.export(videoURL: url, fps: Settings.gifFPS, maxWidth: Settings.gifMaxWidth)
                     try? FileManager.default.removeItem(at: url)
                     await CaptureOutput.handle(media: gifURL)
@@ -93,7 +100,7 @@ final class RecordingController {
                 }
             } catch {
                 NSLog("Kadraj recording failed: \(error)")
-                Toast.show("Recording failed", symbol: "exclamationmark.triangle.fill")
+                Toast.show(L("Recording failed"), symbol: "exclamationmark.triangle.fill")
             }
         }
     }

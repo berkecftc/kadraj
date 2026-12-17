@@ -26,18 +26,18 @@ enum EditorTool: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .select: return "Select"
-        case .arrow: return "Arrow"
-        case .line: return "Line"
-        case .rectangle: return "Rectangle"
-        case .ellipse: return "Ellipse"
-        case .pen: return "Pen"
-        case .highlighter: return "Highlighter"
-        case .text: return "Text"
-        case .counter: return "Counter"
-        case .pixelate: return "Pixelate"
-        case .blur: return "Blur"
-        case .crop: return "Crop"
+        case .select: return L("Select")
+        case .arrow: return L("Arrow")
+        case .line: return L("Line")
+        case .rectangle: return L("Rectangle")
+        case .ellipse: return L("Ellipse")
+        case .pen: return L("Pen")
+        case .highlighter: return L("Highlighter")
+        case .text: return L("Text")
+        case .counter: return L("Counter")
+        case .pixelate: return L("Pixelate")
+        case .blur: return L("Blur")
+        case .crop: return L("Crop")
         }
     }
 
@@ -105,20 +105,21 @@ struct Annotation: Identifiable {
 }
 
 struct BackgroundPreset {
-    let name: String
+    let key: String
+    var name: String { L(key) }
     let colors: [NSColor]
 
     static let all: [BackgroundPreset] = [
-        BackgroundPreset(name: "Sunset", colors: [NSColor(hex: 0xFF7E5F), NSColor(hex: 0xFEB47B)]),
-        BackgroundPreset(name: "Candy", colors: [NSColor(hex: 0xF857A6), NSColor(hex: 0xFF5858)]),
-        BackgroundPreset(name: "Grape", colors: [NSColor(hex: 0x8E2DE2), NSColor(hex: 0x4A00E0)]),
-        BackgroundPreset(name: "Ocean", colors: [NSColor(hex: 0x2E3192), NSColor(hex: 0x1BFFFF)]),
-        BackgroundPreset(name: "Sky", colors: [NSColor(hex: 0x56CCF2), NSColor(hex: 0x2F80ED)]),
-        BackgroundPreset(name: "Mint", colors: [NSColor(hex: 0x11998E), NSColor(hex: 0x38EF7D)]),
-        BackgroundPreset(name: "Peach", colors: [NSColor(hex: 0xEE9CA7), NSColor(hex: 0xFFDDE1)]),
-        BackgroundPreset(name: "Dusk", colors: [NSColor(hex: 0x0F2027), NSColor(hex: 0x2C5364)]),
-        BackgroundPreset(name: "Graphite", colors: [NSColor(hex: 0x232526), NSColor(hex: 0x414345)]),
-        BackgroundPreset(name: "Paper", colors: [NSColor(hex: 0xF5F5F7), NSColor(hex: 0xE8E8ED)]),
+        BackgroundPreset(key: "Sunset", colors: [NSColor(hex: 0xFF7E5F), NSColor(hex: 0xFEB47B)]),
+        BackgroundPreset(key: "Candy", colors: [NSColor(hex: 0xF857A6), NSColor(hex: 0xFF5858)]),
+        BackgroundPreset(key: "Grape", colors: [NSColor(hex: 0x8E2DE2), NSColor(hex: 0x4A00E0)]),
+        BackgroundPreset(key: "Ocean", colors: [NSColor(hex: 0x2E3192), NSColor(hex: 0x1BFFFF)]),
+        BackgroundPreset(key: "Sky", colors: [NSColor(hex: 0x56CCF2), NSColor(hex: 0x2F80ED)]),
+        BackgroundPreset(key: "Mint", colors: [NSColor(hex: 0x11998E), NSColor(hex: 0x38EF7D)]),
+        BackgroundPreset(key: "Peach", colors: [NSColor(hex: 0xEE9CA7), NSColor(hex: 0xFFDDE1)]),
+        BackgroundPreset(key: "Dusk", colors: [NSColor(hex: 0x0F2027), NSColor(hex: 0x2C5364)]),
+        BackgroundPreset(key: "Graphite", colors: [NSColor(hex: 0x232526), NSColor(hex: 0x414345)]),
+        BackgroundPreset(key: "Paper", colors: [NSColor(hex: 0xF5F5F7), NSColor(hex: 0xE8E8ED)]),
     ]
 }
 
@@ -176,6 +177,11 @@ final class EditorDocument: ObservableObject {
     init(image: CGImage, pixelScale: CGFloat) {
         baseImage = image
         self.pixelScale = max(1, pixelScale)
+        color = Settings.editorColor
+        lineWidth = Settings.editorLineWidth
+        fontSize = Settings.editorFontSize
+        background.enabled = Settings.editorBackground
+        background.preset = min(Settings.editorBackgroundPreset, BackgroundPreset.all.count - 1)
     }
 
     // MARK: Geometry

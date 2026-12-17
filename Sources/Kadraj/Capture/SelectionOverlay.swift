@@ -254,7 +254,7 @@ final class OverlayView: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         guard let overlay, let ctx = NSGraphicsContext.current?.cgContext else { return }
-        let dim = NSColor(white: 0, alpha: frozen == nil ? 0.28 : 0.38)
+        let dim = NSColor(white: 0, alpha: Settings.overlayDim * (frozen == nil ? 0.75 : 1))
 
         switch overlay.mode {
         case .area:
@@ -270,7 +270,7 @@ final class OverlayView: NSView {
                     dim.setFill()
                     bounds.fill()
                 }
-                if mouseInside { drawCrosshair(at: mouse) }
+                if mouseInside && Settings.showCrosshair { drawCrosshair(at: mouse) }
                 if mouseInside || NSScreen.withMouse == screen { drawHint(overlay.hint) }
             }
             if mouseInside, overlay.showsMagnifier, frozen != nil {
@@ -358,7 +358,7 @@ final class OverlayView: NSView {
     }
 
     private func drawHint(_ hint: String) {
-        guard !hint.isEmpty else { return }
+        guard !hint.isEmpty, Settings.showSelectionHints else { return }
         let top = bounds.maxY - (screen.frame.maxY - screen.visibleFrame.maxY) - 44
         drawPill(hint, centeredAt: NSPoint(x: bounds.midX, y: top), fontSize: 12.5)
     }

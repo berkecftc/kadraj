@@ -32,7 +32,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
     static func open(fileURL url: URL) {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
-            Toast.show("Could not open image", symbol: "exclamationmark.triangle.fill")
+            Toast.show(L("Could not open image"), symbol: "exclamationmark.triangle.fill")
             return
         }
         var scale: CGFloat = 1
@@ -65,6 +65,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
         window.title = "Kadraj"
         window.minSize = NSSize(width: 860, height: 480)
         window.tabbingMode = .disallowed
+        window.appearance = Settings.editorAppearance.nsAppearance
 
         super.init(window: window)
         window.delegate = self
@@ -104,7 +105,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
     func copyImage() {
         guard let image = rendered() else { return }
         Clipboard.copy(image, scale: doc.pixelScale)
-        Toast.show("Copied to clipboard", symbol: "doc.on.clipboard.fill")
+        Toast.show(L("Copied to clipboard"), symbol: "doc.on.clipboard.fill")
     }
 
     func save() {
@@ -112,9 +113,9 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
         do {
             try FileSaver.save(image, scale: doc.pixelScale)
             doc.markSaved()
-            Toast.show("Saved to \(FileSaver.saveDirectoryDisplayName)")
+            Toast.show(L("Saved to %@", FileSaver.saveDirectoryDisplayName))
         } catch {
-            Toast.show("Could not save", symbol: "exclamationmark.triangle.fill")
+            Toast.show(L("Could not save"), symbol: "exclamationmark.triangle.fill")
         }
     }
 
@@ -129,9 +130,9 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
             do {
                 try FileSaver.save(image, scale: self.doc.pixelScale, to: url)
                 self.doc.markSaved()
-                Toast.show("Saved \(url.lastPathComponent)")
+                Toast.show(L("Saved %@", url.lastPathComponent))
             } catch {
-                Toast.show("Could not save", symbol: "exclamationmark.triangle.fill")
+                Toast.show(L("Could not save"), symbol: "exclamationmark.triangle.fill")
             }
         }
     }
@@ -185,7 +186,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate {
         case ("z", [.command, .shift]): doc.redo()
         case ("c", [.command]): copyImage()
         case ("s", [.command]): save()
-        case ("s", [.command, .shift]): saveAs()
+        case ("s", [.command, .option]): saveAs()
         case ("p", [.command, .shift]): pin()
         case ("w", [.command]): window?.performClose(nil)
         default: return false
@@ -298,7 +299,7 @@ private struct BottomBar: View {
                 ), supportsOpacity: true)
                 .labelsHidden()
                 .frame(width: 26)
-                .help("Custom color")
+                .help(L("Custom color"))
             }
 
             Divider().frame(height: 20)
@@ -321,7 +322,7 @@ private struct BottomBar: View {
                 Image(systemName: doc.filled ? "square.fill" : "square")
             }
             .toggleStyle(.button)
-            .help("Fill shapes")
+            .help(L("Fill shapes"))
 
             Spacer()
 
@@ -329,13 +330,13 @@ private struct BottomBar: View {
                 ShareButton(action: actions.share)
                     .frame(width: 36)
                 Button { actions.pin() } label: { Image(systemName: "pin") }
-                    .help("Pin to screen (⇧⌘P)")
-                Button { actions.copy() } label: { Label("Copy", systemImage: "doc.on.doc") }
-                    .help("Copy (⌘C)")
-                Button { actions.save() } label: { Label("Save", systemImage: "square.and.arrow.down") }
+                    .help(L("Pin to screen (⇧⌘P)"))
+                Button { actions.copy() } label: { Label(L("Copy"), systemImage: "doc.on.doc") }
+                    .help(L("Copy (⌘C)"))
+                Button { actions.save() } label: { Label(L("Save"), systemImage: "square.and.arrow.down") }
                     .buttonStyle(.borderedProminent)
-                    .help("Save (⌘S) · Save As… (⇧⌘S)")
-                    .contextMenu { Button("Save As…") { actions.saveAs() } }
+                    .help(L("Save (⌘S) · Save As… (⌥⌘S)"))
+                    .contextMenu { Button(L("Save As…")) { actions.saveAs() } }
             }
             .fixedSize()
             .controlSize(.regular)
@@ -421,7 +422,7 @@ private struct ShareButton: NSViewRepresentable {
     func makeNSView(context: Context) -> NSButton {
         let button = NSButton(image: NSImage(systemSymbolName: "square.and.arrow.up", accessibilityDescription: "Share")!, target: context.coordinator, action: #selector(Coordinator.click(_:)))
         button.bezelStyle = .rounded
-        button.toolTip = "Share"
+        button.toolTip = L("Share")
         return button
     }
 
@@ -446,9 +447,9 @@ private struct BackgroundButton: View {
         Button {
             showing.toggle()
         } label: {
-            Label("Background", systemImage: doc.background.enabled ? "rectangle.inset.filled" : "rectangle.dashed")
+            Label(L("Background"), systemImage: doc.background.enabled ? "rectangle.inset.filled" : "rectangle.dashed")
         }
-        .help("Add a background, padding and shadow")
+        .help(L("Add a background, padding and shadow"))
         .popover(isPresented: $showing, arrowEdge: .bottom) {
             BackgroundPanel(doc: doc).padding(16).frame(width: 280)
         }
@@ -460,7 +461,7 @@ private struct BackgroundPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Toggle("Background", isOn: $doc.background.enabled)
+            Toggle(L("Background"), isOn: $doc.background.enabled)
                 .toggleStyle(.switch)
                 .font(.headline)
 
@@ -484,9 +485,9 @@ private struct BackgroundPanel: View {
             }
 
             Group {
-                LabeledSlider(title: "Padding", value: $doc.background.padding, range: 8...160)
-                LabeledSlider(title: "Corner radius", value: $doc.background.cornerRadius, range: 0...40)
-                Toggle("Shadow", isOn: $doc.background.shadow)
+                LabeledSlider(title: L("Padding"), value: $doc.background.padding, range: 8...160)
+                LabeledSlider(title: L("Corner radius"), value: $doc.background.cornerRadius, range: 0...40)
+                Toggle(L("Shadow"), isOn: $doc.background.shadow)
             }
             .disabled(!doc.background.enabled)
         }
